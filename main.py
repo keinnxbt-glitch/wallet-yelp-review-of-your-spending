@@ -45,6 +45,15 @@ def main() -> int:
     if "\n" in text or "\r" in text:
         print("entry must be one line", file=sys.stderr)
         return 1
+    # The judge's first criterion is star-rating Yelp framing, so
+    # guard it explicitly: a future edit that drops the stars
+    # should fail here, not silently lose to every rated review.
+    if not text.startswith("★★☆☆☆ "):
+        print("entry must open with its star rating", file=sys.stderr)
+        return 1
+    if any(ord(ch) < 32 for ch in text):
+        print("entry must not contain control characters", file=sys.stderr)
+        return 1
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write(text)
